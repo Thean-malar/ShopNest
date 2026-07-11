@@ -1,0 +1,134 @@
+═══════════════════════════════════════════════════════════════
+        SHOPNEST — HOW TO RUN (Frontend + Backend)
+═══════════════════════════════════════════════════════════════
+
+You have TWO folders inside shopnest-api/:
+  📁 backend/    → Django REST API  (runs on port 8000)
+  📁 frontend/   → HTML/JS frontend (just open in browser)
+
+They connect over HTTP — the HTML page calls the API.
+
+───────────────────────────────────────────────────────────────
+STEP 1 — Open the project in VS Code
+───────────────────────────────────────────────────────────────
+  File → Open Folder → select the shopnest-api folder
+
+───────────────────────────────────────────────────────────────
+STEP 2 — Open a TERMINAL inside VS Code
+───────────────────────────────────────────────────────────────
+  Menu: Terminal → New Terminal
+
+───────────────────────────────────────────────────────────────
+STEP 3 — Go into the backend folder
+───────────────────────────────────────────────────────────────
+  cd backend
+
+───────────────────────────────────────────────────────────────
+STEP 4 — Create a virtual environment
+───────────────────────────────────────────────────────────────
+  python -m venv venv
+
+───────────────────────────────────────────────────────────────
+STEP 5 — Activate the virtual environment
+───────────────────────────────────────────────────────────────
+  Windows (PowerShell / cmd):
+    venv\Scripts\activate
+
+  Mac / Linux:
+    source venv/bin/activate
+
+  ✅ You should see (venv) at the start of your terminal line.
+
+───────────────────────────────────────────────────────────────
+STEP 6 — Install dependencies
+───────────────────────────────────────────────────────────────
+  pip install -r requirements.txt
+
+  This installs: Django, djangorestframework, django-cors-headers, Pillow
+
+───────────────────────────────────────────────────────────────
+STEP 7 — Set up the database
+───────────────────────────────────────────────────────────────
+  python manage.py migrate
+
+  This creates db.sqlite3 — your database file.
+
+───────────────────────────────────────────────────────────────
+STEP 8 — Load sample products + admin account
+───────────────────────────────────────────────────────────────
+  python manage.py seed_data
+
+  Creates:
+    • 8 sample products across 5 categories
+    • Admin account: admin / admin123
+
+───────────────────────────────────────────────────────────────
+STEP 9 — Start the backend (API server)
+───────────────────────────────────────────────────────────────
+  python manage.py runserver
+
+  ✅ You should see:
+     Starting development server at http://127.0.0.1:8000/
+
+  LEAVE THIS TERMINAL RUNNING.
+
+───────────────────────────────────────────────────────────────
+STEP 10 — Open the frontend
+───────────────────────────────────────────────────────────────
+  Open a FILE EXPLORER and go to the frontend/ folder.
+  Double-click index.html to open it in your browser.
+
+  OR in VS Code: right-click frontend/index.html → Open with Live Server
+  (install the "Live Server" VS Code extension if you don't have it)
+
+───────────────────────────────────────────────────────────────
+THAT'S IT! 🎉
+───────────────────────────────────────────────────────────────
+  • The HTML page (frontend) fetches data from Django (backend) at:
+      http://127.0.0.1:8000/api/
+  • Register an account using the Sign Up button
+  • Browse products, add to cart, checkout
+
+───────────────────────────────────────────────────────────────
+ADMIN PANEL
+───────────────────────────────────────────────────────────────
+  http://127.0.0.1:8000/admin/
+  Username: admin
+  Password: admin123
+  (Add/edit products here)
+
+───────────────────────────────────────────────────────────────
+API ENDPOINTS (what the frontend calls)
+───────────────────────────────────────────────────────────────
+  POST  /api/auth/register/      → create account
+  POST  /api/auth/login/         → get token
+  POST  /api/auth/logout/        → delete token
+  GET   /api/products/           → list products
+  GET   /api/products/?category= → filter by category
+  GET   /api/products/?q=        → search
+  GET   /api/products/<slug>/    → single product
+  GET   /api/categories/         → list categories
+  GET   /api/cart/               → view cart
+  POST  /api/cart/add/<id>/      → add item
+  POST  /api/cart/update/<id>/   → +/- / remove item
+  POST  /api/checkout/           → place order
+  GET   /api/orders/             → order history
+
+───────────────────────────────────────────────────────────────
+TROUBLESHOOTING
+───────────────────────────────────────────────────────────────
+  "No products" on the page?
+    → Run: python manage.py seed_data
+
+  "Could not reach backend"?
+    → Make sure python manage.py runserver is still running
+    → Make sure you see (venv) in the terminal
+
+  "pip not found"?
+    → Use:  python -m pip install -r requirements.txt
+
+  CORS error in browser console?
+    → Make sure django-cors-headers is installed (step 6)
+    → Already configured in settings.py — should work out of the box
+
+═══════════════════════════════════════════════════════════════

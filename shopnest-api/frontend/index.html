@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopNest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0d; --surface: #181818; --surface2: #222;
+      --border: #2e2e2e; --accent: #c8a96e; --accent-light: #e2c98a;
+      --text: #f0ece4; --muted: #888; --success: #5cb85c; --danger: #e05c5c;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { color:var(--accent-light); }
+
+    /* NAV */
+    nav { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
+    .nav-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:20px; padding:0 24px; height:64px; }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--accent); }
+    .nav-search { flex:1; max-width:360px; display:flex; background:var(--surface2); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+    .nav-search input { flex:1; background:none; border:none; outline:none; color:var(--text); padding:8px 14px; font-size:14px; font-family:inherit; }
+    .nav-search button { background:var(--accent); border:none; padding:8px 14px; cursor:pointer; color:#000; font-size:15px; }
+    .nav-links { display:flex; align-items:center; gap:20px; list-style:none; margin-left:auto; }
+    .nav-links a { color:var(--muted); font-size:14px; font-weight:500; }
+    .nav-links a:hover { color:var(--text); }
+    .cart-link { position:relative; }
+    .cart-badge { background:var(--accent); color:#000; font-size:11px; font-weight:700; border-radius:50%; width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; position:absolute; top:-8px; right:-10px; }
+    .btn-nav { background:var(--accent) !important; color:#000 !important; padding:7px 16px; border-radius:6px; font-weight:600; font-size:13px; }
+
+    /* ALERTS */
+    #toast { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+    .toast-msg { padding:12px 20px; border-radius:8px; font-size:14px; font-weight:500; animation:slideIn .3s ease; }
+    .toast-success { background:#1a3a1a; border:1px solid var(--success); color:#7ee87e; }
+    .toast-error   { background:#3a1a1a; border:1px solid var(--danger);  color:#f08080; }
+    @keyframes slideIn { from { transform:translateX(120%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+    /* MAIN */
+    main { max-width:1200px; margin:0 auto; padding:32px 24px; }
+
+    /* BUTTONS */
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:8px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; border:none; transition:all .2s; text-decoration:none; }
+    .btn-primary { background:var(--accent); color:#000; }
+    .btn-primary:hover { background:var(--accent-light); color:#000; }
+    .btn-outline { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-sm { padding:6px 14px; font-size:13px; }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+
+    /* CARDS */
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px; }
+
+    /* PRODUCT GRID */
+    .product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:24px; }
+    .product-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; transition:transform .2s,box-shadow .2s,border-color .2s; cursor:pointer; }
+    .product-card:hover { transform:translateY(-4px); box-shadow:0 8px 32px rgba(0,0,0,.5); border-color:var(--accent); }
+    .product-img { width:100%; height:190px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:56px; }
+    .product-body { padding:16px; }
+    .product-cat { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:6px; }
+    .product-name { font-family:'Playfair Display',serif; font-size:16px; margin-bottom:8px; }
+    .product-price { font-size:18px; font-weight:700; color:var(--accent); margin-bottom:12px; }
+    .badge { display:inline-block; font-size:11px; padding:3px 8px; border-radius:4px; margin-bottom:10px; }
+    .in-stock  { background:#1a3a1a; color:#7ee87e; }
+    .out-stock { background:#3a1a1a; color:#f08080; }
+
+    /* FORMS */
+    .form-group { margin-bottom:18px; }
+    .form-label { display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+    .form-input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:11px 14px; font-family:inherit; font-size:14px; outline:none; transition:border-color .2s; }
+    .form-input:focus { border-color:var(--accent); }
+    .form-error { color:var(--danger); font-size:12px; margin-top:4px; }
+
+    /* TABLE */
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:14px 16px; text-align:left; border-bottom:1px solid var(--border); font-size:14px; }
+    th { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+    tr:last-child td { border-bottom:none; }
+
+    /* PAGES (shown/hidden) */
+    .page { display:none; }
+    .page.active { display:block; }
+
+    /* HERO */
+    .hero { background:linear-gradient(135deg,#1a1400,#2a1f00,#0d0d0d); border:1px solid var(--border); border-radius:16px; padding:72px 48px; text-align:center; margin-bottom:48px; }
+    .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,52px); line-height:1.15; margin-bottom:20px; }
+    .hero p { color:var(--muted); font-size:16px; max-width:480px; margin:0 auto 32px; line-height:1.6; }
+
+    /* SIDEBAR LAYOUT */
+    .shop-layout { display:flex; gap:28px; align-items:flex-start; }
+    .sidebar { width:190px; flex-shrink:0; }
+    .sidebar ul { list-style:none; }
+    .sidebar li { margin-bottom:8px; }
+    .sidebar a { font-size:14px; }
+    .sidebar a.active { color:var(--accent); font-weight:600; }
+    .sidebar a:not(.active) { color:var(--muted); }
+
+    /* ORDER STATUS */
+    .status-badge { display:inline-block; padding:4px 12px; border-radius:40px; font-size:12px; font-weight:600; }
+    .status-pending    { background:#2a1f00; color:#c8a030; }
+    .status-processing { background:#001a2a; color:#4090d0; }
+    .status-shipped    { background:#1a002a; color:#9060d0; }
+    .status-delivered  { background:#1a3a1a; color:#60c860; }
+    .status-cancelled  { background:#3a1a1a; color:#d06060; }
+
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:500; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:36px; width:100%; max-width:480px; position:relative; }
+    .modal h2 { font-family:'Playfair Display',serif; font-size:24px; margin-bottom:24px; }
+    .modal-close { position:absolute; top:16px; right:20px; background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; }
+
+    footer { background:var(--surface); border-top:1px solid var(--border); margin-top:80px; padding:28px 24px; text-align:center; color:var(--muted); font-size:13px; }
+    @media(max-width:700px) { .shop-layout{flex-direction:column;} .sidebar{width:100%;} .nav-search{display:none;} .hero{padding:40px 20px;} }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" onclick="showPage('home')">🛍 ShopNest</a>
+    <div class="nav-search">
+      <input type="text" id="searchInput" placeholder="Search products…">
+      <button onclick="doSearch()">🔍</button>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" onclick="showPage('shop')">Shop</a></li>
+      <li>
+        <a href="#" class="cart-link" onclick="showPage('cart')">
+          🛒 Cart
+          <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+        </a>
+      </li>
+      <li id="navOrders" style="display:none"><a href="#" onclick="showPage('orders')">Orders</a></li>
+      <li id="navLogout"  style="display:none"><a href="#" onclick="logout()">Logout</a></li>
+      <li id="navLogin"  ><a href="#" onclick="openModal('loginModal')">Login</a></li>
+      <li id="navRegister"><a href="#" class="btn-nav" onclick="openModal('registerModal')">Sign Up</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h2>Welcome Back</h2>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="loginUsername" placeholder="johndoe" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="loginPassword" placeholder="Your password" type="password">
+    </div>
+    <p id="loginError" class="form-error"></p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;margin-top:8px;" onclick="doLogin()">Sign In</button>
+    <p style="text-align:center;margin-top:16px;font-size:14px;color:var(--muted)">
+      No account? <a href="#" onclick="closeModal('loginModal');openModal('registerModal')">Create one →</a>
+    </p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+    <h2>Create Account</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input class="form-input" id="regFirst" placeholder="John" type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input class="form-input" id="regLast" placeholder="Doe" type="text">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="regUsername" placeholder="johndoe" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="regEmail" placeholder="john@example.com" type="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="regPassword" placeholder="Min 8 characters" type="password">
+    </div>
+    <p id="regError" class="form-error"></p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;margin-top:8px;" onclick="doRegister()">Create Account</button>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    <div id="productModalContent"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+    <h2>Checkout</h2>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" id="coName" placeholder="John Doe" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone</label>
+      <input class="form-input" id="coPhone" placeholder="+1 234 567 8900" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Street Address</label>
+      <input class="form-input" id="coAddress" placeholder="123 Main St" type="text">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label class="form-label">City</label>
+        <input class="form-input" id="coCity" placeholder="New York" type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ZIP</label>
+        <input class="form-input" id="coZip" placeholder="10001" type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Country</label>
+        <input class="form-input" id="coCountry" placeholder="USA" type="text">
+      </div>
+    </div>
+    <p id="coError" class="form-error"></p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;margin-top:8px;" onclick="doCheckout()">Place Order</button>
+  </div>
+</div>
+
+<main>
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <h1>Discover Products<br><span style="color:var(--accent)">Worth Owning</span></h1>
+      <p>Curated electronics, clothing, books and more — all in one place.</p>
+      <button class="btn btn-primary" style="font-size:16px;padding:14px 36px;" onclick="showPage('shop')">Shop Now →</button>
+    </div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;">New Arrivals</h2>
+    <div class="product-grid" id="homeProducts"><p style="color:var(--muted)">Loading…</p></div>
+  </div>
+
+  <!-- SHOP -->
+  <div class="page" id="page-shop">
+    <div class="shop-layout">
+      <aside class="sidebar">
+        <div class="card" style="padding:20px;">
+          <p style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;">Categories</p>
+          <ul id="categoryList"></ul>
+        </div>
+      </aside>
+      <div style="flex:1;">
+        <h1 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:6px;" id="shopTitle">All Products</h1>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:24px;" id="shopCount"></p>
+        <div class="product-grid" id="shopProducts"><p style="color:var(--muted)">Loading…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART -->
+  <div class="page" id="page-cart">
+    <h1 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:24px;">Your Cart</h1>
+    <div id="cartContent"><p style="color:var(--muted)">Loading…</p></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <h1 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:24px;">Your Orders</h1>
+    <div id="ordersContent"><p style="color:var(--muted)">Loading…</p></div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2024 ShopNest · Django REST API + Plain HTML/JS Frontend</p>
+</footer>
+
+<script>
+// =============================================================================
+// CONFIG — change port if your Django server runs elsewhere
+// =============================================================================
+const API = 'http://127.0.0.1:8000/api';
+
+// =============================================================================
+// STATE
+// =============================================================================
+let token = localStorage.getItem('sn_token') || null;
+let currentUser = JSON.parse(localStorage.getItem('sn_user') || 'null');
+let currentCategorySlug = null;
+let currentSearch = '';
+
+// =============================================================================
+// HELPERS
+// =============================================================================
+async function apiFetch(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers['Authorization'] = `Token ${token}`;
+  const res = await fetch(API + path, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw { status: res.status, data };
+  return data;
+}
+
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast-msg toast-${type}`;
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'shop')   loadShop();
+  if (name === 'cart')   loadCart();
+  if (name === 'orders') loadOrders();
+}
+
+// Real Unsplash images mapped by product slug
+const PRODUCT_IMAGES = {
+  // Using YOUR local images from backend/media/products/
+  'wireless-headphones': 'http://127.0.0.1:8000/media/products/headphones.jpg',
+  'smart-watch':         'http://127.0.0.1:8000/media/products/smartwatch.jpg',
+  'mechanical-keyboard': 'http://127.0.0.1:8000/media/products/keyboard.jpg',
+  'oxford-shirt':        'http://127.0.0.1:8000/media/products/shirt.jpg',
+  'slim-chinos':         'http://127.0.0.1:8000/media/products/chinos.jpg',
+  'atomic-habits':       'http://127.0.0.1:8000/media/products/book.jpg',
+  'ergonomic-chair':     'http://127.0.0.1:8000/media/products/chair.jpg',
+  'yoga-mat':            'http://127.0.0.1:8000/media/products/yogamat.jpg',
+  'laptop' :             'http://127.0.0.1:8000/media/products/Laptop.jpg'
+};
+
+// Fallback emoji if no image found
+function emojiFor(category) {
+  const map = { electronics:'💻', clothing:'👕', books:'📚', 'home-garden':'🪴', sports:'⚽' };
+  return map[(category?.slug || '')] || '🛍';
+}
+
+// Returns image HTML — Unsplash always shows, backend image used if available
+function imageFor(p) {
+  console.log(p.name, p.slug);
+  const src = p.image || PRODUCT_IMAGES[p.slug] || null;
+  if (src) {
+    return '<img src="' + src + '" alt="' + p.name + '" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+         + '<div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:56px;">' + emojiFor(p.category) + '</div>';
+  }
+  return '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;">' + emojiFor(p.category) + '</div>';
+}
+
+function statusClass(s) {
+  return { pending:'status-pending', processing:'status-processing', shipped:'status-shipped', delivered:'status-delivered', cancelled:'status-cancelled' }[s] || '';
+}
+
+// =============================================================================
+// AUTH
+// =============================================================================
+function updateNavAuth() {
+  const loggedIn = !!token;
+  document.getElementById('navLogin').style.display    = loggedIn ? 'none' : '';
+  document.getElementById('navRegister').style.display = loggedIn ? 'none' : '';
+  document.getElementById('navLogout').style.display   = loggedIn ? '' : 'none';
+  document.getElementById('navOrders').style.display   = loggedIn ? '' : 'none';
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  document.getElementById('loginError').textContent = '';
+  try {
+    const data = await apiFetch('/auth/login/', { method:'POST', body: JSON.stringify({ username, password }) });
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('sn_token', token);
+    localStorage.setItem('sn_user', JSON.stringify(currentUser));
+    closeModal('loginModal');
+    updateNavAuth();
+    refreshCartBadge();
+    toast(`Welcome back, ${currentUser.username}!`);
+  } catch (e) {
+    document.getElementById('loginError').textContent = e.data?.detail || 'Login failed.';
+  }
+}
+
+async function doRegister() {
+  const body = {
+    username: document.getElementById('regUsername').value.trim(),
+    first_name: document.getElementById('regFirst').value.trim(),
+    last_name: document.getElementById('regLast').value.trim(),
+    email: document.getElementById('regEmail').value.trim(),
+    password: document.getElementById('regPassword').value,
+  };
+  document.getElementById('regError').textContent = '';
+  try {
+    const data = await apiFetch('/auth/register/', { method:'POST', body: JSON.stringify(body) });
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('sn_token', token);
+    localStorage.setItem('sn_user', JSON.stringify(currentUser));
+    closeModal('registerModal');
+    updateNavAuth();
+    toast(`Welcome, ${currentUser.username}!`);
+  } catch (e) {
+    const errs = e.data || {};
+    const msg = Object.values(errs).flat().join(' ');
+    document.getElementById('regError').textContent = msg || 'Registration failed.';
+  }
+}
+
+async function logout() {
+  try { await apiFetch('/auth/logout/', { method:'POST' }); } catch(_) {}
+  token = null; currentUser = null;
+  localStorage.removeItem('sn_token');
+  localStorage.removeItem('sn_user');
+  updateNavAuth();
+  updateCartBadge(0);
+  showPage('home');
+  toast('You have been logged out.', 'error');
+}
+
+// =============================================================================
+// PRODUCTS
+// =============================================================================
+function productCardHTML(p) {
+  return `
+    <div class="product-card" onclick="openProduct('${p.slug}')">
+      <div class="product-img" style="overflow:hidden;">${imageFor(p)}</div>
+      <div class="product-body">
+        ${p.category ? `<p class="product-cat">${p.category.name}</p>` : ''}
+        <h3 class="product-name">${p.name}</h3>
+        <p class="product-price">$${parseFloat(p.price).toFixed(2)}</p>
+        <span class="badge ${p.in_stock ? 'in-stock' : 'out-stock'}">${p.in_stock ? `In Stock (${p.stock})` : 'Out of Stock'}</span><br>
+        ${p.in_stock
+          ? `<button class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:10px;"
+               onclick="event.stopPropagation();addToCart(${p.id})">+ Add to Cart</button>`
+          : `<button disabled class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:10px;opacity:.5;">Unavailable</button>`
+        }
+      </div>
+    </div>`;
+}
+
+async function loadHomeProducts() {
+  try {
+    const data = await apiFetch('/products/');
+    const grid = document.getElementById('homeProducts');
+    const products = data.slice ? data.slice(0, 8) : (data.results || []).slice(0, 8);
+    grid.innerHTML = products.length
+      ? products.map(p => productCardHTML(p)).join('')
+      : '<p style="color:var(--muted)">No products yet.</p>';
+  } catch(_) {
+    document.getElementById('homeProducts').innerHTML = '<p style="color:var(--muted)">Could not load products — is the backend running?</p>';
+  }
+}
+
+async function loadCategories() {
+  try {
+    const cats = await apiFetch('/categories/');
+    const ul = document.getElementById('categoryList');
+    const all = `<li style="margin-bottom:8px"><a href="#" class="active" id="cat-all" onclick="filterCategory(null, this)">All Products</a></li>`;
+    ul.innerHTML = all + cats.map(c =>
+      `<li style="margin-bottom:8px"><a href="#" id="cat-${c.slug}" onclick="filterCategory('${c.slug}', this)">${c.name}</a></li>`
+    ).join('');
+  } catch(_) {}
+}
+
+async function loadShop(categorySlug = currentCategorySlug, search = currentSearch) {
+  currentCategorySlug = categorySlug;
+  currentSearch = search;
+  let url = '/products/';
+  const params = [];
+  if (categorySlug) params.push(`category=${categorySlug}`);
+  if (search) params.push(`q=${encodeURIComponent(search)}`);
+  if (params.length) url += '?' + params.join('&');
+
+  document.getElementById('shopProducts').innerHTML = '<p style="color:var(--muted)">Loading…</p>';
+  try {
+    const products = await apiFetch(url);
+    const list = products.results || products;
+    document.getElementById('shopTitle').textContent =
+      search ? `Results for "${search}"` : (categorySlug ? categorySlug : 'All Products');
+    document.getElementById('shopCount').textContent = `${list.length} product${list.length !== 1 ? 's' : ''}`;
+    document.getElementById('shopProducts').innerHTML = list.length
+      ? list.map(p => productCardHTML(p)).join('')
+      : '<p style="color:var(--muted)">No products found.</p>';
+  } catch(_) {
+    document.getElementById('shopProducts').innerHTML = '<p style="color:var(--muted)">Could not reach backend.</p>';
+  }
+}
+
+function filterCategory(slug, el) {
+  document.querySelectorAll('#categoryList a').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+  loadShop(slug, '');
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  showPage('shop');
+  loadShop(null, q);
+}
+
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+async function openProduct(slug) {
+  try {
+    const p = await apiFetch(`/products/${slug}/`);
+    document.getElementById('productModalContent').innerHTML = `
+      <div style="width:100%;height:220px;border-radius:10px;overflow:hidden;margin-bottom:16px;">${imageFor(p)}</div>
+      ${p.category ? `<p class="product-cat" style="text-align:center;">${p.category.name}</p>` : ''}
+      <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:8px;">${p.name}</h2>
+      <p style="font-size:24px;font-weight:700;color:var(--accent);margin-bottom:12px;">$${parseFloat(p.price).toFixed(2)}</p>
+      <span class="badge ${p.in_stock ? 'in-stock' : 'out-stock'}" style="margin-bottom:16px;display:inline-block;">
+        ${p.in_stock ? `✓ In Stock — ${p.stock} left` : '✗ Out of Stock'}
+      </span>
+      <p style="color:var(--muted);line-height:1.7;margin-bottom:20px;">${p.description}</p>
+      ${p.in_stock
+        ? `<button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;"
+             onclick="addToCart(${p.id});closeModal('productModal')">🛒 Add to Cart</button>`
+        : `<button disabled class="btn btn-outline" style="width:100%;justify-content:center;padding:13px;opacity:.5;">Out of Stock</button>`
+      }`;
+    openModal('productModal');
+  } catch(_) { toast('Could not load product.', 'error'); }
+}
+
+// =============================================================================
+// CART
+// =============================================================================
+function updateCartBadge(count) {
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+
+async function refreshCartBadge() {
+  if (!token) return updateCartBadge(0);
+  try {
+    const cart = await apiFetch('/cart/');
+    updateCartBadge(cart.item_count || 0);
+  } catch(_) {}
+}
+
+async function addToCart(productId) {
+  if (!token) { openModal('loginModal'); return; }
+  try {
+    const cart = await apiFetch(`/cart/add/${productId}/`, { method:'POST' });
+    updateCartBadge(cart.item_count || 0);
+    toast('Added to cart!');
+  } catch(e) {
+    toast(e.data?.detail || 'Could not add to cart.', 'error');
+  }
+}
+
+async function updateCartItem(itemId, action) {
+  try {
+    const cart = await apiFetch(`/cart/update/${itemId}/`, { method:'POST', body: JSON.stringify({ action }) });
+    updateCartBadge(cart.item_count || 0);
+    renderCart(cart);
+  } catch(_) { toast('Error updating cart.', 'error'); }
+}
+
+function renderCart(cart) {
+  const el = document.getElementById('cartContent');
+  if (!cart.cart_items || cart.cart_items.length === 0) {
+    el.innerHTML = `
+      <div class="card" style="text-align:center;padding:64px;">
+        <p style="font-size:48px;margin-bottom:16px;">🛒</p>
+        <p style="color:var(--muted);margin-bottom:20px;">Your cart is empty.</p>
+        <button class="btn btn-primary" onclick="showPage('shop')">Start Shopping</button>
+      </div>`;
+    return;
+  }
+  const rows = cart.cart_items.map(item => `
+    <tr>
+      <td>${emojiFor(item.product.category)} <strong>${item.product.name}</strong></td>
+      <td>$${parseFloat(item.product.price).toFixed(2)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="updateCartItem(${item.id},'decrease')">−</button>
+          <span>${item.quantity}</span>
+          <button class="btn btn-outline btn-sm" onclick="updateCartItem(${item.id},'increase')">+</button>
+        </div>
+      </td>
+      <td>$${parseFloat(item.subtotal).toFixed(2)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="updateCartItem(${item.id},'remove')">Remove</button></td>
+    </tr>`).join('');
+
+  el.innerHTML = `
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:24px;">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <div class="card" style="min-width:260px;">
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-bottom:20px;">
+          <span>Total</span><span style="color:var(--accent);">$${parseFloat(cart.total).toFixed(2)}</span>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="openModal('checkoutModal')">Proceed to Checkout</button>
+      </div>
+    </div>`;
+}
+
+async function loadCart() {
+  if (!token) {
+    document.getElementById('cartContent').innerHTML = `
+      <div class="card" style="text-align:center;padding:64px;">
+        <p style="font-size:40px;margin-bottom:16px;">🔐</p>
+        <p style="color:var(--muted);margin-bottom:20px;">Please login to view your cart.</p>
+        <button class="btn btn-primary" onclick="openModal('loginModal')">Login</button>
+      </div>`;
+    return;
+  }
+  try {
+    const cart = await apiFetch('/cart/');
+    updateCartBadge(cart.item_count || 0);
+    renderCart(cart);
+  } catch(_) { document.getElementById('cartContent').innerHTML = '<p style="color:var(--muted)">Error loading cart.</p>'; }
+}
+
+// =============================================================================
+// CHECKOUT
+// =============================================================================
+async function doCheckout() {
+  const body = {
+    shipping_address: document.getElementById('coAddress').value.trim(),
+    city:    document.getElementById('coCity').value.trim(),
+    zip_code: document.getElementById('coZip').value.trim(),
+    country: document.getElementById('coCountry').value.trim(),
+    phone:   document.getElementById('coPhone').value.trim(),
+  };
+  document.getElementById('coError').textContent = '';
+  if (!body.shipping_address || !body.city || !body.country) {
+    document.getElementById('coError').textContent = 'Please fill in all address fields.';
+    return;
+  }
+  try {
+    const order = await apiFetch('/checkout/', { method:'POST', body: JSON.stringify(body) });
+    closeModal('checkoutModal');
+    updateCartBadge(0);
+    toast(`Order #${order.id} placed successfully!`);
+    showPage('orders');
+  } catch(e) {
+    document.getElementById('coError').textContent = e.data?.detail || 'Checkout failed.';
+  }
+}
+
+// =============================================================================
+// ORDERS
+// =============================================================================
+async function loadOrders() {
+  if (!token) {
+    document.getElementById('ordersContent').innerHTML = `
+      <div class="card" style="text-align:center;padding:64px;">
+        <p style="color:var(--muted);margin-bottom:20px;">Please login to view orders.</p>
+        <button class="btn btn-primary" onclick="openModal('loginModal')">Login</button>
+      </div>`;
+    return;
+  }
+  try {
+    const orders = await apiFetch('/orders/');
+    const list = orders.results || orders;
+    if (!list.length) {
+      document.getElementById('ordersContent').innerHTML = `
+        <div class="card" style="text-align:center;padding:64px;">
+          <p style="font-size:48px;margin-bottom:16px;">📦</p>
+          <p style="color:var(--muted);margin-bottom:20px;">No orders yet.</p>
+          <button class="btn btn-primary" onclick="showPage('shop')">Start Shopping</button>
+        </div>`;
+      return;
+    }
+    const rows = list.map(o => `
+      <tr>
+        <td style="color:var(--accent);font-weight:600;">#${o.id}</td>
+        <td>${new Date(o.created_at).toLocaleDateString()}</td>
+        <td><span class="status-badge ${statusClass(o.status)}">${o.status_display}</span></td>
+        <td>$${parseFloat(o.total_price).toFixed(2)}</td>
+        <td>${o.items.length} item${o.items.length !== 1 ? 's' : ''}</td>
+      </tr>`).join('');
+    document.getElementById('ordersContent').innerHTML = `
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table>
+          <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th><th>Items</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  } catch(_) { document.getElementById('ordersContent').innerHTML = '<p style="color:var(--muted)">Error loading orders.</p>'; }
+}
+
+// =============================================================================
+// BOOT
+// =============================================================================
+updateNavAuth();
+loadHomeProducts();
+loadCategories();
+refreshCartBadge();
+</script>
+</body>
+</html>
